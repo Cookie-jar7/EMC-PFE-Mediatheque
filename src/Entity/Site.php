@@ -33,9 +33,16 @@ class Site
     #[ORM\OneToMany(targetEntity: Adherent::class, mappedBy: 'site')]
     private Collection $adherents;
 
+    /**
+     * @var Collection<int, Exemplaire>
+     */
+    #[ORM\OneToMany(targetEntity: Exemplaire::class, mappedBy: 'site')]
+    private Collection $exemplaires;
+
     public function __construct()
     {
         $this->adherents = new ArrayCollection();
+        $this->exemplaires = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -109,5 +116,21 @@ class Site
         return $this;
     }
 
+    /**
+     * @return Collection<int, Exemplaire>
+     */
+    public function getExemplaires(): Collection
+    {
+        return $this->exemplaires;
+    }
 
+    public function addExemplaire(Exemplaire $exemplaire): static
+    {
+        if (!$this->exemplaires->contains($exemplaire)) {
+            $this->exemplaires->add($exemplaire);
+            $exemplaire->setSite($this);
+        }
+
+        return $this;
+    }
 }
