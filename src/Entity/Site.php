@@ -3,6 +3,8 @@
 namespace App\Entity;
 
 use App\Repository\SiteRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: SiteRepository::class)]
@@ -24,6 +26,17 @@ class Site
 
     #[ORM\Column(length: 20, nullable: true)]
     private ?string $telephone = null;
+
+    /**
+     * @var Collection<int, Adherent>
+     */
+    #[ORM\OneToMany(targetEntity: Adherent::class, mappedBy: 'site')]
+    private Collection $adherents;
+
+    public function __construct()
+    {
+        $this->adherents = new ArrayCollection();
+    }
 
     public function getId(): ?int
     {
@@ -77,4 +90,24 @@ class Site
 
         return $this;
     }
+
+    /**
+     * @return Collection<int, Adherent>
+     */
+    public function getAdherents(): Collection
+    {
+        return $this->adherents;
+    }
+
+    public function addAdherent(Adherent $adherent): static
+    {
+        if (!$this->adherents->contains($adherent)) {
+            $this->adherents->add($adherent);
+            $adherent->setSite($this);
+        }
+
+        return $this;
+    }
+
+
 }
