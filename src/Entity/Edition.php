@@ -52,10 +52,17 @@ class Edition
     #[ORM\OneToMany(targetEntity: Exemplaire::class, mappedBy: 'edition')]
     private Collection $exemplaires;
 
+    /**
+     * @var Collection<int, Reservation>
+     */
+    #[ORM\OneToMany(targetEntity: Reservation::class, mappedBy: 'edition')]
+    private Collection $reservations;
+
     public function __construct()
     {
         $this->contributions = new ArrayCollection();
         $this->exemplaires = new ArrayCollection();
+        $this->reservations = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -201,6 +208,36 @@ class Edition
         if (!$this->exemplaires->contains($exemplaire)) {
             $this->exemplaires->add($exemplaire);
             $exemplaire->setEdition($this);
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Reservation>
+     */
+    public function getReservations(): Collection
+    {
+        return $this->reservations;
+    }
+
+    public function addReservation(Reservation $reservation): static
+    {
+        if (!$this->reservations->contains($reservation)) {
+            $this->reservations->add($reservation);
+            $reservation->setEdition($this);
+        }
+
+        return $this;
+    }
+
+    public function removeReservation(Reservation $reservation): static
+    {
+        if ($this->reservations->removeElement($reservation)) {
+            // set the owning side to null (unless already changed)
+            if ($reservation->getEdition() === $this) {
+                $reservation->setEdition(null);
+            }
         }
 
         return $this;

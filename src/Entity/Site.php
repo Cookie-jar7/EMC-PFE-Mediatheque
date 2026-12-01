@@ -39,10 +39,24 @@ class Site
     #[ORM\OneToMany(targetEntity: Exemplaire::class, mappedBy: 'site')]
     private Collection $exemplaires;
 
+    /**
+     * @var Collection<int, Emprunt>
+     */
+    #[ORM\OneToMany(targetEntity: Emprunt::class, mappedBy: 'siteEmprunt')]
+    private Collection $emprunts;
+
+    /**
+     * @var Collection<int, Reservation>
+     */
+    #[ORM\OneToMany(targetEntity: Reservation::class, mappedBy: 'siteRetrait')]
+    private Collection $reservations;
+
     public function __construct()
     {
         $this->adherents = new ArrayCollection();
         $this->exemplaires = new ArrayCollection();
+        $this->emprunts = new ArrayCollection();
+        $this->reservations = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -129,6 +143,66 @@ class Site
         if (!$this->exemplaires->contains($exemplaire)) {
             $this->exemplaires->add($exemplaire);
             $exemplaire->setSite($this);
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Emprunt>
+     */
+    public function getEmprunts(): Collection
+    {
+        return $this->emprunts;
+    }
+
+    public function addEmprunt(Emprunt $emprunt): static
+    {
+        if (!$this->emprunts->contains($emprunt)) {
+            $this->emprunts->add($emprunt);
+            $emprunt->setSiteEmprunt($this);
+        }
+
+        return $this;
+    }
+
+    public function removeEmprunt(Emprunt $emprunt): static
+    {
+        if ($this->emprunts->removeElement($emprunt)) {
+            // set the owning side to null (unless already changed)
+            if ($emprunt->getSiteEmprunt() === $this) {
+                $emprunt->setSiteEmprunt(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Reservation>
+     */
+    public function getReservations(): Collection
+    {
+        return $this->reservations;
+    }
+
+    public function addReservation(Reservation $reservation): static
+    {
+        if (!$this->reservations->contains($reservation)) {
+            $this->reservations->add($reservation);
+            $reservation->setSiteRetrait($this);
+        }
+
+        return $this;
+    }
+
+    public function removeReservation(Reservation $reservation): static
+    {
+        if ($this->reservations->removeElement($reservation)) {
+            // set the owning side to null (unless already changed)
+            if ($reservation->getSiteRetrait() === $this) {
+                $reservation->setSiteRetrait(null);
+            }
         }
 
         return $this;
