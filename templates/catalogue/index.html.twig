@@ -1,0 +1,56 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Catalogue public{% endblock %}
+
+{% block body %}
+    <h1>Catalogue de la médiathèque</h1>
+
+    <form method="get" action="{{ path('app_catalogue_index') }}">
+        <label for="q">Rechercher un titre, auteur, ISBN ou catégorie</label>
+        <input type="search" id="q" name="q" value="{{ search }}"
+               placeholder="Votre recherche...">
+        <button type="submit">Rechercher</button>
+        {% if search %}
+            <a href="{{ path('app_catalogue_index') }}">Effacer</a>
+        {% endif %}
+    </form>
+
+    <p>{{ oeuvres|length }} résultat(s)</p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Titre</th>
+                <th>Type</th>
+                <th>Année</th>
+                <th>Catégories</th>
+                <th>Éditions</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for oeuvre in oeuvres %}
+            <tr>
+                <td>{{ oeuvre.titre }}</td>
+                <td>{{ oeuvre.type }}</td>
+                <td>{{ oeuvre.anneeCreation ?? '-' }}</td>
+                <td>
+                    {% for categorie in oeuvre.categories %}
+                        {{ categorie.nom }}{% if not loop.last %}, {% endif %}
+                    {% else %}
+                        -
+                    {% endfor %}
+                </td>
+                <td>{{ oeuvre.editions|length }}</td>
+                <td>
+                    <a href="{{ path('app_catalogue_show', {id: oeuvre.id}) }}">
+                        Détails
+                    </a>
+                </td>
+            </tr>
+        {% else %}
+            <tr><td colspan="6">Aucun document trouvé.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+{% endblock %}

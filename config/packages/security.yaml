@@ -27,7 +27,7 @@ security:
                 login_path: app_login
                 check_path: app_login
                 enable_csrf: true
-                default_target_path: /oeuvre
+                default_target_path: /catalogue
 
             logout:
                 path: app_logout
@@ -38,6 +38,8 @@ security:
     access_control:
         - { path: ^/login$, roles: PUBLIC_ACCESS }
         - { path: ^/logout$, roles: PUBLIC_ACCESS }
+        - { path: ^/catalogue, roles: PUBLIC_ACCESS }
+        - { path: ^/espace-adherent, roles: ROLE_ADHERENT }
         - { path: ^/(site|formule-abonnement|adherent|oeuvre|edition|exemplaire|categorie|contributeur|abonnement|emprunt|reservation|transfert|penalite)(/|$), roles: ROLE_BIBLIOTHECAIRE }
         - { path: ^/, roles: ROLE_USER }
 

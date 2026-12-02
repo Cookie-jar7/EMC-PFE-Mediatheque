@@ -135,14 +135,22 @@
         <div class="brand">Médiathèque</div>
 
         <nav>
-            <a href="{{ path('app_oeuvre_index') }}">Catalogue</a>
-            <a href="{{ path('app_categorie_index') }}">Catégories</a>
-            <a href="{{ path('app_edition_index') }}">Éditions</a>
-            <a href="{{ path('app_exemplaire_index') }}">Exemplaires</a>
-            <a href="{{ path('app_adherent_index') }}">Adhérents</a>
-            <a href="{{ path('app_emprunt_index') }}">Emprunts</a>
-            <a href="{{ path('app_reservation_index') }}">Réservations</a>
-            <a href="{{ path('app_site_index') }}">Sites</a>
+            <a href="{{ path('app_catalogue_index') }}">Catalogue public</a>
+
+            {% if is_granted('ROLE_ADHERENT') %}
+                <a href="{{ path('app_espace_adherent') }}">Mon espace</a>
+            {% endif %}
+
+            {% if is_granted('ROLE_BIBLIOTHECAIRE') %}
+                <a href="{{ path('app_oeuvre_index') }}">Gestion du catalogue</a>
+                <a href="{{ path('app_categorie_index') }}">Catégories</a>
+                <a href="{{ path('app_edition_index') }}">Éditions</a>
+                <a href="{{ path('app_exemplaire_index') }}">Exemplaires</a>
+                <a href="{{ path('app_adherent_index') }}">Adhérents</a>
+                <a href="{{ path('app_emprunt_index') }}">Emprunts</a>
+                <a href="{{ path('app_reservation_index') }}">Réservations</a>
+                <a href="{{ path('app_site_index') }}">Sites</a>
+            {% endif %}
         </nav>
     </header>
 

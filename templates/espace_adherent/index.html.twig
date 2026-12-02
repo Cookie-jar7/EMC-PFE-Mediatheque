@@ -1,0 +1,76 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mon espace adhérent{% endblock %}
+
+{% block body %}
+    <h1>Bienvenue {{ adherent.prenom }} {{ adherent.nom }}</h1>
+    <p>Carte membre : {{ adherent.numeroCarte }}</p>
+    <p>Site de rattachement : {{ adherent.site.nom }}</p>
+
+    <h2>Mes abonnements</h2>
+    <table>
+        <thead>
+            <tr><th>Formule</th><th>Début</th><th>Fin</th><th>Statut</th></tr>
+        </thead>
+        <tbody>
+        {% for abonnement in abonnements %}
+            <tr>
+                <td>{{ abonnement.formule.nom }}</td>
+                <td>{{ abonnement.dateDebut|date('d/m/Y') }}</td>
+                <td>{{ abonnement.dateFin|date('d/m/Y') }}</td>
+                <td>
+                    {{ abonnement.dateDebut|date('Y-m-d') <= 'now'|date('Y-m-d')
+                        and abonnement.dateFin|date('Y-m-d') >= 'now'|date('Y-m-d')
+                        ? 'Valide' : 'Expiré' }}
+                </td>
+            </tr>
+        {% else %}
+            <tr><td colspan="4">Aucun abonnement.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    <h2>Mes emprunts</h2>
+    <table>
+        <thead>
+            <tr><th>Document</th><th>Emprunté le</th><th>Retour prévu</th><th>Retour effectif</th><th>Statut</th></tr>
+        </thead>
+        <tbody>
+        {% for emprunt in emprunts %}
+            <tr>
+                <td>{{ emprunt.exemplaire.edition.oeuvre.titre }}</td>
+                <td>{{ emprunt.dateEmprunt|date('d/m/Y') }}</td>
+                <td>{{ emprunt.dateRetourPrevue|date('d/m/Y') }}</td>
+                <td>{{ emprunt.dateRetourEffective ? emprunt.dateRetourEffective|date('d/m/Y') : '-' }}</td>
+                <td>{{ emprunt.statut }}</td>
+            </tr>
+        {% else %}
+            <tr><td colspan="5">Aucun emprunt.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    <h2>Mes réservations</h2>
+    <table>
+        <thead>
+            <tr><th>Document</th><th>Site de retrait</th><th>Date</th><th>Expiration du retrait</th><th>Statut</th></tr>
+        </thead>
+        <tbody>
+        {% for reservation in reservations %}
+            <tr>
+                <td>{{ reservation.edition.oeuvre.titre }}</td>
+                <td>{{ reservation.siteRetrait.nom }}</td>
+                <td>{{ reservation.dateReservation|date('d/m/Y') }}</td>
+                <td>
+                    {{ reservation.dateExpirationRetrait
+                        ? reservation.dateExpirationRetrait|date('d/m/Y H:i')
+                        : '-' }}
+                </td>
+                <td>{{ reservation.statut }}</td>
+            </tr>
+        {% else %}
+            <tr><td colspan="5">Aucune réservation.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+{% endblock %}

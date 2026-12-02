@@ -1,0 +1,67 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ oeuvre.titre }}{% endblock %}
+
+{% block body %}
+    <p><a href="{{ path('app_catalogue_index') }}">Retour au catalogue</a></p>
+
+    <h1>{{ oeuvre.titre }}</h1>
+
+    <p><strong>Type :</strong> {{ oeuvre.type }}</p>
+    <p><strong>Année de création :</strong> {{ oeuvre.anneeCreation ?? '-' }}</p>
+    <p><strong>Langue originale :</strong> {{ oeuvre.langueOriginale ?? '-' }}</p>
+
+    {% if oeuvre.synopsis %}
+        <h2>Résumé</h2>
+        <p>{{ oeuvre.synopsis }}</p>
+    {% endif %}
+
+    <h2>Catégories</h2>
+    <p>
+        {% for categorie in oeuvre.categories %}
+            {{ categorie.nom }}{% if not loop.last %}, {% endif %}
+        {% else %}
+            Aucune catégorie
+        {% endfor %}
+    </p>
+
+    <h2>Contributeurs</h2>
+    <ul>
+        {% for contribution in oeuvre.contributions %}
+            <li>
+                {{ contribution.contributeur.prenom }}
+                {{ contribution.contributeur.nom }}
+                — {{ contribution.role }}
+            </li>
+        {% else %}
+            <li>Aucun contributeur renseigné.</li>
+        {% endfor %}
+    </ul>
+
+    <h2>Éditions et disponibilité</h2>
+    {% for edition in oeuvre.editions %}
+        <h3>Édition #{{ edition.id }}</h3>
+        <p>ISBN : {{ edition.isbn ?? '-' }}</p>
+        <p>Éditeur : {{ edition.editeur ?? '-' }}</p>
+        <p>Année de publication : {{ edition.anneePublication ?? '-' }}</p>
+
+        <table>
+            <thead>
+                <tr><th>Code-barres</th><th>Site</th><th>État</th></tr>
+            </thead>
+            <tbody>
+            {% for exemplaire in edition.exemplaires %}
+                <tr>
+                    <td>{{ exemplaire.codeBarres }}</td>
+                    <td>{{ exemplaire.site.nom }}</td>
+                    <td>{{ exemplaire.statut == 'DISPONIBLE' ? 'Disponible' : 'Indisponible' }}</td>
+                </tr>
+            {% else %}
+                <tr><td colspan="3">Aucun exemplaire.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>Aucune édition enregistrée.</p>
+    {% endfor %}
+{% endblock %}
