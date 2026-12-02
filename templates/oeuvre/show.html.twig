@@ -1,0 +1,42 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Oeuvre{% endblock %}
+
+{% block body %}
+    <h1>Oeuvre</h1>
+
+    <table class="table">
+        <tbody>
+            <tr>
+                <th>Id</th>
+                <td>{{ oeuvre.id }}</td>
+            </tr>
+            <tr>
+                <th>Titre</th>
+                <td>{{ oeuvre.titre }}</td>
+            </tr>
+            <tr>
+                <th>Type</th>
+                <td>{{ oeuvre.type }}</td>
+            </tr>
+            <tr>
+                <th>Synopsis</th>
+                <td>{{ oeuvre.synopsis }}</td>
+            </tr>
+            <tr>
+                <th>LangueOriginale</th>
+                <td>{{ oeuvre.langueOriginale }}</td>
+            </tr>
+            <tr>
+                <th>AnneeCreation</th>
+                <td>{{ oeuvre.anneeCreation }}</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <a href="{{ path('app_oeuvre_index') }}">back to list</a>
+
+    <a href="{{ path('app_oeuvre_edit', {'id': oeuvre.id}) }}">edit</a>
+
+    {{ include('oeuvre/_delete_form.html.twig') }}
+{% endblock %}

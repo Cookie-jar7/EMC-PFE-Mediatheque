@@ -1,0 +1,11 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}New Categorie{% endblock %}
+
+{% block body %}
+    <h1>Create new Categorie</h1>
+
+    {{ include('symfony_server_start/_form.html.twig') }}
+
+    <a href="{{ path('app_symfony_server_start_index') }}">back to list</a>
+{% endblock %}

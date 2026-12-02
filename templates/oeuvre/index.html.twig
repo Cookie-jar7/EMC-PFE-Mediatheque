@@ -1,0 +1,43 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Oeuvre index{% endblock %}
+
+{% block body %}
+    <h1>Oeuvre index</h1>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Id</th>
+                <th>Titre</th>
+                <th>Type</th>
+                <th>Synopsis</th>
+                <th>LangueOriginale</th>
+                <th>AnneeCreation</th>
+                <th>actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for oeuvre in oeuvres %}
+            <tr>
+                <td>{{ oeuvre.id }}</td>
+                <td>{{ oeuvre.titre }}</td>
+                <td>{{ oeuvre.type }}</td>
+                <td>{{ oeuvre.synopsis }}</td>
+                <td>{{ oeuvre.langueOriginale }}</td>
+                <td>{{ oeuvre.anneeCreation }}</td>
+                <td>
+                    <a href="{{ path('app_oeuvre_show', {'id': oeuvre.id}) }}">show</a>
+                    <a href="{{ path('app_oeuvre_edit', {'id': oeuvre.id}) }}">edit</a>
+                </td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="7">no records found</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    <a href="{{ path('app_oeuvre_new') }}">Create new</a>
+{% endblock %}

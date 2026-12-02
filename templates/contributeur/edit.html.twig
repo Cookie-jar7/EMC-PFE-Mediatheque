@@ -1,0 +1,13 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Edit Contributeur{% endblock %}
+
+{% block body %}
+    <h1>Edit Contributeur</h1>
+
+    {{ include('contributeur/_form.html.twig', {'button_label': 'Update'}) }}
+
+    <a href="{{ path('app_contributeur_index') }}">back to list</a>
+
+    {{ include('contributeur/_delete_form.html.twig') }}
+{% endblock %}

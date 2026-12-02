@@ -1,0 +1,11 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}New Contributeur{% endblock %}
+
+{% block body %}
+    <h1>Create new Contributeur</h1>
+
+    {{ include('contributeur/_form.html.twig') }}
+
+    <a href="{{ path('app_contributeur_index') }}">back to list</a>
+{% endblock %}

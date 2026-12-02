@@ -1,0 +1,39 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Contributeur index{% endblock %}
+
+{% block body %}
+    <h1>Contributeur index</h1>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Id</th>
+                <th>Nom</th>
+                <th>Prenom</th>
+                <th>Biographie</th>
+                <th>actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for contributeur in contributeurs %}
+            <tr>
+                <td>{{ contributeur.id }}</td>
+                <td>{{ contributeur.nom }}</td>
+                <td>{{ contributeur.prenom }}</td>
+                <td>{{ contributeur.biographie }}</td>
+                <td>
+                    <a href="{{ path('app_contributeur_show', {'id': contributeur.id}) }}">show</a>
+                    <a href="{{ path('app_contributeur_edit', {'id': contributeur.id}) }}">edit</a>
+                </td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="5">no records found</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    <a href="{{ path('app_contributeur_new') }}">Create new</a>
+{% endblock %}

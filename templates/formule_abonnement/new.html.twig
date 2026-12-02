@@ -1,0 +1,11 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}New FormuleAbonnement{% endblock %}
+
+{% block body %}
+    <h1>Create new FormuleAbonnement</h1>
+
+    {{ include('formule_abonnement/_form.html.twig') }}
+
+    <a href="{{ path('app_formule_abonnement_index') }}">back to list</a>
+{% endblock %}

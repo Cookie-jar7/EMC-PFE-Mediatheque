@@ -1,0 +1,13 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Edit FormuleAbonnement{% endblock %}
+
+{% block body %}
+    <h1>Edit FormuleAbonnement</h1>
+
+    {{ include('formule_abonnement/_form.html.twig', {'button_label': 'Update'}) }}
+
+    <a href="{{ path('app_formule_abonnement_index') }}">back to list</a>
+
+    {{ include('formule_abonnement/_delete_form.html.twig') }}
+{% endblock %}

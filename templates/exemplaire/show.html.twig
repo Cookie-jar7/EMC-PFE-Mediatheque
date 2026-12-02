@@ -1,0 +1,38 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Exemplaire{% endblock %}
+
+{% block body %}
+    <h1>Exemplaire</h1>
+
+    <table class="table">
+        <tbody>
+            <tr>
+                <th>Id</th>
+                <td>{{ exemplaire.id }}</td>
+            </tr>
+            <tr>
+                <th>CodeBarres</th>
+                <td>{{ exemplaire.codeBarres }}</td>
+            </tr>
+            <tr>
+                <th>Statut</th>
+                <td>{{ exemplaire.statut }}</td>
+            </tr>
+            <tr>
+                <th>EtatPhysique</th>
+                <td>{{ exemplaire.etatPhysique }}</td>
+            </tr>
+            <tr>
+                <th>DateAcquisition</th>
+                <td>{{ exemplaire.dateAcquisition ? exemplaire.dateAcquisition|date('Y-m-d') : '' }}</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <a href="{{ path('app_exemplaire_index') }}">back to list</a>
+
+    <a href="{{ path('app_exemplaire_edit', {'id': exemplaire.id}) }}">edit</a>
+
+    {{ include('exemplaire/_delete_form.html.twig') }}
+{% endblock %}
