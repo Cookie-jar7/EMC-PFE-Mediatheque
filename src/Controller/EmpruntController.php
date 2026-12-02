@@ -18,10 +18,10 @@ use Symfony\Component\Routing\Attribute\Route;
 final class EmpruntController extends AbstractController
 {
     #[Route(name: 'app_emprunt_index', methods: ['GET'])]
-    public function index(EmpruntRepository $empruntRepository): Response
+    public function index(EmpruntRepository $repository): Response
     {
         return $this->render('emprunt/index.html.twig', [
-            'emprunts' => $empruntRepository->findAll(),
+            'emprunts' => $repository->findAll(),
         ]);
     }
 
@@ -37,11 +37,11 @@ final class EmpruntController extends AbstractController
             $exemplaire = $emprunt->getExemplaire();
 
             if (!$adherent || !$exemplaire) {
-                $this->addFlash('error', 'Veuillez sélectionner un adhérent et un exemplaire.');
+                $this->addFlash('error', 'Select a member and a copy.');
             } else {
                 try {
                     $service->emprunter($adherent->getId(), $exemplaire->getId());
-                    $this->addFlash('success', 'Emprunt enregistré.');
+                    $this->addFlash('success', 'Loan created.');
                     return $this->redirectToRoute('app_emprunt_index');
                 } catch (\DomainException $e) {
                     $this->addFlash('error', $e->getMessage());
@@ -56,38 +56,28 @@ final class EmpruntController extends AbstractController
     }
 
     #[Route('/{id}/retourner', name: 'app_emprunt_retourner', methods: ['POST'])]
-    public function retourner(
-        Request $request,
-        Emprunt $emprunt,
-        EmpruntService $service
-    ): Response {
+    public function retourner(Request $request, Emprunt $emprunt, EmpruntService $service): Response
+    {
         $this->checkCsrf($request, 'retourner_'.$emprunt->getId());
-
         try {
             $service->retourner($emprunt->getId());
-            $this->addFlash('success', 'Exemplaire retourné.');
+            $this->addFlash('success', 'Copy returned.');
         } catch (\DomainException $e) {
             $this->addFlash('error', $e->getMessage());
         }
-
         return $this->redirectToRoute('app_emprunt_index');
     }
 
     #[Route('/{id}/prolonger', name: 'app_emprunt_prolonger', methods: ['POST'])]
-    public function prolonger(
-        Request $request,
-        Emprunt $emprunt,
-        EmpruntService $service
-    ): Response {
+    public function prolonger(Request $request, Emprunt $emprunt, EmpruntService $service): Response
+    {
         $this->checkCsrf($request, 'prolonger_'.$emprunt->getId());
-
         try {
             $service->prolonger($emprunt->getId());
-            $this->addFlash('success', 'Emprunt prolongé.');
+            $this->addFlash('success', 'Loan renewed.');
         } catch (\DomainException $e) {
             $this->addFlash('error', $e->getMessage());
         }
-
         return $this->redirectToRoute('app_emprunt_index');
     }
 
@@ -98,14 +88,12 @@ final class EmpruntController extends AbstractController
         EmpruntService $service
     ): Response {
         $this->checkCsrf($request, 'retirer_'.$reservation->getId());
-
         try {
             $service->retirerReservation($reservation->getId());
-            $this->addFlash('success', 'Réservation retirée et emprunt créé.');
+            $this->addFlash('success', 'Reservation collected and loan created.');
         } catch (\DomainException $e) {
             $this->addFlash('error', $e->getMessage());
         }
-
         return $this->redirectToRoute('app_reservation_index');
     }
 
@@ -116,14 +104,12 @@ final class EmpruntController extends AbstractController
         IncidentEmpruntService $service
     ): Response {
         $this->checkCsrf($request, 'dommage_'.$emprunt->getId());
-
         try {
             $service->signalerDommage($emprunt->getId());
-            $this->addFlash('success', 'Dommage enregistré.');
+            $this->addFlash('success', 'Damage recorded.');
         } catch (\DomainException $e) {
             $this->addFlash('error', $e->getMessage());
         }
-
         return $this->redirectToRoute('app_emprunt_index');
     }
 
@@ -134,69 +120,46 @@ final class EmpruntController extends AbstractController
         IncidentEmpruntService $service
     ): Response {
         $this->checkCsrf($request, 'perte_'.$emprunt->getId());
-
         try {
             $service->signalerPerte($emprunt->getId());
-            $this->addFlash('success', 'Perte enregistrée.');
+            $this->addFlash('success', 'Lost copy recorded.');
         } catch (\DomainException $e) {
             $this->addFlash('error', $e->getMessage());
         }
-
         return $this->redirectToRoute('app_emprunt_index');
     }
 
     #[Route('/{id}', name: 'app_emprunt_show', methods: ['GET'])]
     public function show(Emprunt $emprunt): Response
     {
-        return $this->render('emprunt/show.html.twig', [
-            'emprunt' => $emprunt,
-        ]);
+        return $this->render('emprunt/show.html.twig', ['emprunt' => $emprunt]);
     }
 
     #[Route('/{id}/edit', name: 'app_emprunt_edit', methods: ['GET', 'POST'])]
-    public function edit(
-        Request $request,
-        Emprunt $emprunt,
-        EntityManagerInterface $entityManager
-    ): Response {
+    public function edit(Request $request, Emprunt $emprunt, EntityManagerInterface $em): Response
+    {
         $form = $this->createForm(EmpruntType::class, $emprunt);
         $form->handleRequest($request);
-
         if ($form->isSubmitted() && $form->isValid()) {
-            $entityManager->flush();
-
+            $em->flush();
             return $this->redirectToRoute('app_emprunt_index', [], Response::HTTP_SEE_OTHER);
         }
-
-        return $this->render('emprunt/edit.html.twig', [
-            'emprunt' => $emprunt,
-            'form' => $form,
-        ]);
+        return $this->render('emprunt/edit.html.twig', ['emprunt' => $emprunt, 'form' => $form]);
     }
 
     #[Route('/{id}', name: 'app_emprunt_delete', methods: ['POST'])]
-    public function delete(
-        Request $request,
-        Emprunt $emprunt,
-        EntityManagerInterface $entityManager
-    ): Response {
-        if ($this->isCsrfTokenValid(
-            'delete'.$emprunt->getId(),
-            $request->getPayload()->getString('_token')
-        )) {
-            $entityManager->remove($emprunt);
-            $entityManager->flush();
+    public function delete(Request $request, Emprunt $emprunt, EntityManagerInterface $em): Response
+    {
+        if ($this->isCsrfTokenValid('delete'.$emprunt->getId(), $request->getPayload()->getString('_token'))) {
+            $em->remove($emprunt);
+            $em->flush();
         }
-
         return $this->redirectToRoute('app_emprunt_index', [], Response::HTTP_SEE_OTHER);
     }
 
     private function checkCsrf(Request $request, string $tokenId): void
     {
-        if (!$this->isCsrfTokenValid(
-            $tokenId,
-            $request->getPayload()->getString('_token')
-        )) {
+        if (!$this->isCsrfTokenValid($tokenId, $request->getPayload()->getString('_token'))) {
             throw $this->createAccessDeniedException('Invalid CSRF token.');
         }
     }

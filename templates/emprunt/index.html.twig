@@ -1,43 +1,37 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Emprunt index{% endblock %}
+{% block title %}Loans{% endblock %}
 
 {% block body %}
-    <h1>Emprunt index</h1>
+    <h1>Loans</h1>
+    <p><a href="{{ path('app_emprunt_new') }}">Create a loan</a></p>
 
     <table class="table">
-        <thead>
-            <tr>
-                <th>Id</th>
-                <th>DateEmprunt</th>
-                <th>DateRetourPrevue</th>
-                <th>DateRetourEffective</th>
-                <th>NbProlongations</th>
-                <th>Statut</th>
-                <th>actions</th>
-            </tr>
-        </thead>
+        <thead><tr><th>ID</th><th>Member</th><th>Copy</th><th>Branch</th><th>Borrowed</th><th>Due</th><th>Returned</th><th>Status</th><th>Actions</th></tr></thead>
         <tbody>
         {% for emprunt in emprunts %}
             <tr>
                 <td>{{ emprunt.id }}</td>
-                <td>{{ emprunt.dateEmprunt ? emprunt.dateEmprunt|date('Y-m-d H:i:s') : '' }}</td>
-                <td>{{ emprunt.dateRetourPrevue ? emprunt.dateRetourPrevue|date('Y-m-d H:i:s') : '' }}</td>
-                <td>{{ emprunt.dateRetourEffective ? emprunt.dateRetourEffective|date('Y-m-d H:i:s') : '' }}</td>
-                <td>{{ emprunt.nbProlongations }}</td>
+                <td>{{ emprunt.adherent.numeroCarte }}</td>
+                <td>{{ emprunt.exemplaire.codeBarres }}</td>
+                <td>{{ emprunt.siteEmprunt.code }}</td>
+                <td>{{ emprunt.dateEmprunt|date('Y-m-d') }}</td>
+                <td>{{ emprunt.dateRetourPrevue|date('Y-m-d') }}</td>
+                <td>{{ emprunt.dateRetourEffective ? emprunt.dateRetourEffective|date('Y-m-d') : '-' }}</td>
                 <td>{{ emprunt.statut }}</td>
                 <td>
-                    <a href="{{ path('app_emprunt_show', {'id': emprunt.id}) }}">show</a>
-                    <a href="{{ path('app_emprunt_edit', {'id': emprunt.id}) }}">edit</a>
+                    <a href="{{ path('app_emprunt_show', {id: emprunt.id}) }}">View</a>
+                    {% if emprunt.statut == 'EN_COURS' %}
+                        <form method="post" action="{{ path('app_emprunt_retourner', {id: emprunt.id}) }}"><input type="hidden" name="_token" value="{{ csrf_token('retourner_' ~ emprunt.id) }}"><button type="submit">Return</button></form>
+                        <form method="post" action="{{ path('app_emprunt_prolonger', {id: emprunt.id}) }}"><input type="hidden" name="_token" value="{{ csrf_token('prolonger_' ~ emprunt.id) }}"><button type="submit">Renew</button></form>
+                        <form method="post" action="{{ path('app_emprunt_signaler_dommage', {id: emprunt.id}) }}"><input type="hidden" name="_token" value="{{ csrf_token('dommage_' ~ emprunt.id) }}"><button type="submit">Report damage</button></form>
+                        <form method="post" action="{{ path('app_emprunt_signaler_perte', {id: emprunt.id}) }}"><input type="hidden" name="_token" value="{{ csrf_token('perte_' ~ emprunt.id) }}"><button type="submit">Report lost</button></form>
+                    {% endif %}
                 </td>
             </tr>
         {% else %}
-            <tr>
-                <td colspan="7">no records found</td>
-            </tr>
+            <tr><td colspan="9">No loans found.</td></tr>
         {% endfor %}
         </tbody>
     </table>
-
-    <a href="{{ path('app_emprunt_new') }}">Create new</a>
 {% endblock %}

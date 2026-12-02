@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Entity\Reservation;
+use App\Entity\Transfert;
 use App\Form\ReservationType;
 use App\Repository\ReservationRepository;
 use App\Service\ReservationService;
@@ -16,10 +17,13 @@ use Symfony\Component\Routing\Attribute\Route;
 final class ReservationController extends AbstractController
 {
     #[Route(name: 'app_reservation_index', methods: ['GET'])]
-    public function index(ReservationRepository $reservationRepository): Response
-    {
+    public function index(
+        ReservationRepository $repository,
+        EntityManagerInterface $em
+    ): Response {
         return $this->render('reservation/index.html.twig', [
-            'reservations' => $reservationRepository->findAll(),
+            'reservations' => $repository->findAll(),
+            'transferts' => $em->getRepository(Transfert::class)->findAll(),
         ]);
     }
 
@@ -33,19 +37,14 @@ final class ReservationController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             $adherent = $reservation->getAdherent();
             $edition = $reservation->getEdition();
-            $siteRetrait = $reservation->getSiteRetrait();
+            $site = $reservation->getSiteRetrait();
 
-            if (!$adherent || !$edition || !$siteRetrait) {
-                $this->addFlash('error', 'Veuillez sélectionner un adhérent, une édition et un site de retrait.');
+            if (!$adherent || !$edition || !$site) {
+                $this->addFlash('error', 'Select a member, edition and pickup branch.');
             } else {
                 try {
-                    $service->reserver(
-                        $adherent->getId(),
-                        $edition->getId(),
-                        $siteRetrait->getId()
-                    );
-
-                    $this->addFlash('success', 'Réservation enregistrée.');
+                    $service->reserver($adherent->getId(), $edition->getId(), $site->getId());
+                    $this->addFlash('success', 'Reservation created.');
                     return $this->redirectToRoute('app_reservation_index');
                 } catch (\DomainException $e) {
                     $this->addFlash('error', $e->getMessage());
@@ -60,70 +59,45 @@ final class ReservationController extends AbstractController
     }
 
     #[Route('/maintenance/expirer', name: 'app_reservation_expirer', methods: ['POST'])]
-    public function expirer(
-        Request $request,
-        ReservationService $service
-    ): Response {
-        if (!$this->isCsrfTokenValid(
-            'expirer_reservations',
-            $request->getPayload()->getString('_token')
-        )) {
+    public function expirer(Request $request, ReservationService $service): Response
+    {
+        if (!$this->isCsrfTokenValid('expirer_reservations', $request->getPayload()->getString('_token'))) {
             throw $this->createAccessDeniedException('Invalid CSRF token.');
         }
-
         try {
             $service->expirerReservations();
-            $this->addFlash('success', 'Vérification des réservations expirées terminée.');
+            $this->addFlash('success', 'Expired reservations processed.');
         } catch (\DomainException $e) {
             $this->addFlash('error', $e->getMessage());
         }
-
         return $this->redirectToRoute('app_reservation_index');
     }
 
     #[Route('/{id}', name: 'app_reservation_show', methods: ['GET'])]
     public function show(Reservation $reservation): Response
     {
-        return $this->render('reservation/show.html.twig', [
-            'reservation' => $reservation,
-        ]);
+        return $this->render('reservation/show.html.twig', ['reservation' => $reservation]);
     }
 
     #[Route('/{id}/edit', name: 'app_reservation_edit', methods: ['GET', 'POST'])]
-    public function edit(
-        Request $request,
-        Reservation $reservation,
-        EntityManagerInterface $entityManager
-    ): Response {
+    public function edit(Request $request, Reservation $reservation, EntityManagerInterface $em): Response
+    {
         $form = $this->createForm(ReservationType::class, $reservation);
         $form->handleRequest($request);
-
         if ($form->isSubmitted() && $form->isValid()) {
-            $entityManager->flush();
-
+            $em->flush();
             return $this->redirectToRoute('app_reservation_index', [], Response::HTTP_SEE_OTHER);
         }
-
-        return $this->render('reservation/edit.html.twig', [
-            'reservation' => $reservation,
-            'form' => $form,
-        ]);
+        return $this->render('reservation/edit.html.twig', ['reservation' => $reservation, 'form' => $form]);
     }
 
     #[Route('/{id}', name: 'app_reservation_delete', methods: ['POST'])]
-    public function delete(
-        Request $request,
-        Reservation $reservation,
-        EntityManagerInterface $entityManager
-    ): Response {
-        if ($this->isCsrfTokenValid(
-            'delete'.$reservation->getId(),
-            $request->getPayload()->getString('_token')
-        )) {
-            $entityManager->remove($reservation);
-            $entityManager->flush();
+    public function delete(Request $request, Reservation $reservation, EntityManagerInterface $em): Response
+    {
+        if ($this->isCsrfTokenValid('delete'.$reservation->getId(), $request->getPayload()->getString('_token'))) {
+            $em->remove($reservation);
+            $em->flush();
         }
-
         return $this->redirectToRoute('app_reservation_index', [], Response::HTTP_SEE_OTHER);
     }
 }
