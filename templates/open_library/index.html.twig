@@ -1,0 +1,90 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Import Open Library{% endblock %}
+
+{% block body %}
+    <h1>Import depuis Open Library</h1>
+
+    <p>
+        Saisissez un ou plusieurs ISBN. Pour un import en lot,
+        séparez les ISBN par des espaces, virgules ou retours à la ligne.
+    </p>
+
+    <form method="post" action="{{ path('app_open_library_preview') }}">
+        <input type="hidden" name="_token" value="{{ csrf_token('open_library_preview') }}">
+
+        <label for="isbns">ISBN</label>
+        <textarea id="isbns" name="isbns" rows="5" required
+                  placeholder="9780980200447&#10;9780140328721">{{ input }}</textarea>
+
+        <button type="submit">Rechercher les métadonnées</button>
+    </form>
+
+    {% if results is not empty %}
+        <h2>Résultats de la recherche</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Couverture</th>
+                    <th>ISBN</th>
+                    <th>Titre</th>
+                    <th>Auteurs</th>
+                    <th>Éditeur</th>
+                    <th>Année</th>
+                    <th>Statut</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for book in results %}
+                <tr>
+                    <td>
+                        {% if book.cover_url is defined and book.cover_url %}
+                            <img src="{{ book.cover_url }}" alt="Couverture"
+                                 style="max-width:65px; max-height:90px;">
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+                    <td>{{ book.isbn }}</td>
+                    <td>{{ book.title|default('-') }}</td>
+                    <td>{{ book.authors|default([])|join(', ') }}</td>
+                    <td>{{ book.publisher|default('-') }}</td>
+                    <td>{{ book.year|default('-') }}</td>
+                    <td>
+                        {% if book.status == 'ready' %}
+                            <span style="color:green">Prêt à importer</span>
+                        {% elseif book.status == 'duplicate' %}
+                            <span style="color:orange">ISBN déjà présent</span>
+                        {% elseif book.status == 'not_found' %}
+                            <span style="color:red">Introuvable</span>
+                        {% else %}
+                            <span style="color:red">
+                                {{ book.error|default('Erreur') }}
+                            </span>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+
+        {% set importable = results|filter(book => book.status == 'ready') %}
+
+        {% if importable is not empty %}
+            <form method="post" action="{{ path('app_open_library_import') }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('open_library_import') }}">
+
+                {% for book in importable %}
+                    <input type="hidden" name="isbns[]" value="{{ book.isbn }}">
+                {% endfor %}
+
+                <button type="submit">
+                    Importer les {{ importable|length }} livre(s) disponibles
+                </button>
+            </form>
+        {% else %}
+            <p>Aucun nouveau livre à importer.</p>
+        {% endif %}
+    {% endif %}
+{% endblock %}
