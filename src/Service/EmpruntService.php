@@ -332,6 +332,8 @@ class EmpruntService
         // Prevent the copy from being loaned while awaiting transfer.
         $exemplaire->setStatut('RESERVE');
 
+        $reservation->setStatut('TRANSFERT_EN_COURS');
+
         $em->persist($transfert);
     }
 }
