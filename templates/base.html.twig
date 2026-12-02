@@ -151,7 +151,9 @@
             <div class="flash">{{ message }}</div>
         {% endfor %}
 
-        {% block body %}{% endblock %}
+        {% include 'partials/_auth_nav.html.twig' %}
+
+{% block body %}{% endblock %}
     </main>
 
     <footer>

@@ -1,0 +1,11 @@
+<div class="auth-navigation">
+    {% if app.user %}
+        <span>Signed in as {{ app.user.userIdentifier }}</span>
+        <form method="post" action="{{ path('app_logout') }}" style="display:inline">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}">
+            <button type="submit">Logout</button>
+        </form>
+    {% else %}
+        <a href="{{ path('app_login') }}">Login</a>
+    {% endif %}
+</div>
