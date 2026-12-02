@@ -251,6 +251,88 @@ class EmpruntService
     }
 
     /**
+ * Convert a ready reservation into an actual loan.
+ */
+    public function retirerReservation(int $reservationId): Emprunt
+    {
+        return $this->entityManager->wrapInTransaction(
+            function (EntityManagerInterface $em) use ($reservationId): Emprunt {
+
+                $reservation = $em->find(
+                    Reservation::class,
+                    $reservationId,
+                    LockMode::PESSIMISTIC_WRITE
+                );
+
+                if (!$reservation || $reservation->getStatut() !== 'PRETE_A_RETIRER') {
+                    throw new \DomainException('Réservation introuvable ou non disponible.');
+                }
+
+                $now = new \DateTimeImmutable();
+
+                if (!$reservation->getDateExpirationRetrait()
+                    || $now >= $reservation->getDateExpirationRetrait()) {
+                    throw new \DomainException('Le délai de retrait est dépassé.');
+                }
+
+                $adherent = $reservation->getAdherent();
+                $exemplaire = $reservation->getExemplaireAttribue();
+
+                if (!$adherent || !$adherent->isActif() || !$exemplaire) {
+                    throw new \DomainException('Adhérent ou exemplaire invalide.');
+                }
+
+                $em->lock($adherent, LockMode::PESSIMISTIC_WRITE);
+                $em->lock($exemplaire, LockMode::PESSIMISTIC_WRITE);
+
+                if ($exemplaire->getStatut() !== 'RESERVE') {
+                    throw new \DomainException('Cet exemplaire n’est plus réservé.');
+                }
+
+                $abonnement = $this->findAbonnementActif($em, $adherent);
+
+                if (!$abonnement || !$abonnement->getFormule()) {
+                    throw new \DomainException('Aucun abonnement valide.');
+                }
+
+                $formule = $abonnement->getFormule();
+
+                $nombreEmprunts = $em->getRepository(Emprunt::class)->count([
+                    'adherent' => $adherent,
+                    'statut' => 'EN_COURS',
+                ]);
+
+                if ($nombreEmprunts >= $formule->getMaxEmpruntsSimultanes()) {
+                    throw new \DomainException('La limite de prêts simultanés est atteinte.');
+                }
+
+                $duree = $formule->getDureeEmpruntJours();
+
+                if ($duree <= 0) {
+                    throw new \DomainException('Durée de prêt invalide.');
+                }
+
+                $emprunt = (new Emprunt())
+                    ->setDateEmprunt($now)
+                    ->setDateRetourPrevue($now->modify("+{$duree} days"))
+                    ->setDateRetourEffective(null)
+                    ->setNbProlongations(0)
+                    ->setStatut('EN_COURS')
+                    ->setAdherent($adherent)
+                    ->setExemplaire($exemplaire)
+                    ->setSiteEmprunt($exemplaire->getSite());
+
+                $exemplaire->setStatut('EMPRUNTE');
+                $reservation->setStatut('RETIREE');
+
+                $em->persist($emprunt);
+
+                return $emprunt;
+            }
+        );
+    }
+
+    /**
      * Find a subscription valid today.
      */
     private function findAbonnementActif(
